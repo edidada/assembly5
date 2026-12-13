@@ -1,0 +1,37 @@
+name: asm
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qemu:
+    name: ubuntu (masm + nasm + gas, 引导扇区在 QEMU 里跑)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 安装工具链
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm jwasm qemu-system-x86 binutils python3
+
+      - name: 工具版本
+        run: |
+          nasm -v
+          jwasm -? 2>&1 | head -3 || true
+          qemu-system-i386 --version | head -1
+          cmake --version | head -1
+
+      - name: 配置
+        run: cmake -S . -B build
+
+      - name: 构建
+        run: cmake --build build -j"$(nproc)"
+
+      - name: 在 QEMU 里跑测试
+        run: ctest --test-dir build --output-on-failure
