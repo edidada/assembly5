@@ -2,6 +2,8 @@
 ;
 ; 输出：AX=6246
 
+        .286
+
 code    segment
         org     7c00h
         assume  cs:code, ds:code, es:code, ss:code

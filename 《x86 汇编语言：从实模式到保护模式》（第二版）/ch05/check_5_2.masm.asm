@@ -5,6 +5,8 @@
 ;
 ; 输出：asm
 
+        .286
+
 code    segment
         org     7c00h
         assume  cs:code, ds:code, es:code, ss:code
@@ -12,9 +14,9 @@ code    segment
 start:
         mov     ax, 0b800h
         mov     ds, ax
-        mov     byte ptr [0], 'a'
-        mov     byte ptr [2], 's'
-        mov     byte ptr [4], 'm'
+        mov     byte ptr ds:[0], 61h
+        mov     byte ptr ds:[2], 73h
+        mov     byte ptr ds:[4], 6dh
 
         xor     si, si
         mov     cx, 3
