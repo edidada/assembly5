@@ -145,9 +145,23 @@ target remote localhost:1234
 
 更多用法可以参考我的 [pwndbg cheat sheet](https://github.com/CuB3y0nd/assembly/blob/master/misc/pwndbg-cheat-sheet.md#layout-%E5%B0%8F%E7%AA%97)。
 
-## 一个程序，三种汇编器
+## 每章一个 CMake 汇编工程
 
-[examples/asm-demo](examples/asm-demo/README.md) 用 MASM、NASM、GAS 三种语法实现同一个 x86-64 程序，共用一个 CMake 构建脚本，并由 GitHub Actions 在 Linux 与 Windows 上分别编译、运行测试。
+仓库根目录的 [CMakeLists.txt](CMakeLists.txt) 是唯一一份构建脚本，把每本书每一章目录里的检测点代码分别编成 512 字节引导镜像：
+
+- 同一章提供三套方言，文件名后缀区分：`check_x_y.nasm.asm`（NASM）、`check_x_y.masm.asm`（MASM 语法，用 jwasm 汇编）、`check_x_y.gas.S`（GAS）。
+- 每个程序都是 16 位引导扇区（`org 0x7c00`），结果写到 I/O 端口 `0xE9`，结束时向 `0xF4` 写 `0x10` 让 QEMU 退出。
+- 同目录下的 `check_x_y.expected` 是期望输出，[tests/run_boot.py](tests/run_boot.py) 用 QEMU 起一个软盘引导后逐字节比对。
+
+本地构建与测试（需要 nasm、jwasm、binutils、qemu-system-i386、python3）：
+
+```shell
+cmake -B build -S .
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+[.github/workflows/asm.yml](.github/workflows/asm.yml) 在 ubuntu-latest 上做同样的事：装工具链、现场编译 jwasm、配置构建、跑 ctest。
 
 ## License
 

@@ -1,7 +1,7 @@
 ; 王爽《汇编语言》（第 4 版）检测点 10.1：call/ret 与返回地址 —— NASM 方言
 ;
 ; call 把下一条指令的地址压栈；子程序用 pop 取回它，再与后面的 base 标号相减，
-; 得到两标号之间的字节数 6（3 个 inc ax + 1 个 mov bx,3）。
+; 得到两标号之间的字节数 6（3 条 inc cx + 1 个 mov bx,3）。
 ; 输出：ax=0006
 
         bits 16
@@ -13,9 +13,9 @@ start:
 
         call    sub1
 back:
-        inc     ax
-        inc     ax
-        inc     ax
+        inc     cx
+        inc     cx
+        inc     cx
         mov     bx, 3
 base:
         mov     bx, base

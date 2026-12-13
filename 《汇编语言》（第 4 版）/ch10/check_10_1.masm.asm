@@ -14,9 +14,9 @@ start:
 
         call    sub1
 back:
-        inc     ax
-        inc     ax
-        inc     ax
+        inc     cx
+        inc     cx
+        inc     cx
         mov     bx, 3
 base:
         mov     bx, offset base

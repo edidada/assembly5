@@ -11,9 +11,9 @@ _start:
 
         call    sub1
 back:
-        incw    %ax
-        incw    %ax
-        incw    %ax
+        incw    %cx
+        incw    %cx
+        incw    %cx
         movw    $3, %bx
 base:
         movw    $base, %bx
