@@ -141,7 +141,7 @@ function(add_chapter_project id dir)
   endforeach()
 
   if(images)
-    add_custom_target(${id} DEPENDS ${images})
+    add_custom_target(${id} ALL DEPENDS ${images})
     message(STATUS "工程 ${id}：${dir}")
   else()
     message(STATUS "工程 ${id}：${dir}（暂无源码）")

@@ -36,8 +36,6 @@ def main(argv: list[str]) -> int:
             "-display", "none",
             "-debugcon", f"file={log}",
             "-device", "isa-debug-exit,iobase=0xf4,iosize=4",
-            "-no-reboot",
-            "-m", "16",
         ]
         try:
             proc = subprocess.run(cmd, stdout=subprocess.DEVNULL,
