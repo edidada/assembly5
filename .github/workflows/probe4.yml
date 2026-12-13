@@ -1,0 +1,58 @@
+name: probe4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 安装与构建
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm qemu-system-x86 binutils python3 build-essential
+          git clone --depth 1 https://github.com/Baron-von-Riedesel/JWasm.git /tmp/JWasm
+          make -C /tmp/JWasm -f GccUnix.mak -j"$(nproc)"
+          sudo install -m 0755 /tmp/JWasm/build/GccUnixR/jwasm /usr/local/bin/jwasm
+          cmake -S . -B build
+          cmake --build build -j"$(nproc)" --target wangshuang-ch02
+
+      - name: A 在 build 目录里跑（和 ctest 一致）
+        run: |
+          cd build
+          IMG=$PWD/img/wangshuang-ch02/check_2_1.nasm.img
+          ls -l "$IMG"; xxd -l 16 "$IMG"
+          set +e
+          timeout 30 qemu-system-i386 -drive file="$IMG",format=raw,if=floppy -display none \
+            -debugcon file:/tmp/a.log -device isa-debug-exit,iobase=0xf4,iosize=4 2>&1
+          echo "A exit=$?"
+          xxd /tmp/a.log 2>/dev/null | head -2
+
+      - name: B 用 -fda
+        run: |
+          IMG=$PWD/build/img/wangshuang-ch02/check_2_1.nasm.img
+          set +e
+          timeout 30 qemu-system-i386 -fda "$IMG" -display none \
+            -debugcon file:/tmp/b.log -device isa-debug-exit,iobase=0xf4,iosize=4 2>&1
+          echo "B exit=$?"
+          xxd /tmp/b.log 2>/dev/null | head -2
+
+      - name: C debugcon 走 stdio
+        run: |
+          IMG=$PWD/build/img/wangshuang-ch02/check_2_1.nasm.img
+          set +e
+          timeout 30 qemu-system-i386 -drive file="$IMG",format=raw,if=floppy -display none \
+            -debugcon stdio -device isa-debug-exit,iobase=0xf4,iosize=4 2>&1
+          echo "C exit=$?"
+
+      - name: D ctest 单跑
+        run: |
+          cd build
+          set +e
+          ctest -R ch02.check_2_1.nasm -V 2>&1 | tail -20
+          echo "D exit=$?"
