@@ -38,8 +38,8 @@ def main(argv: list[str]) -> int:
             "-device", "isa-debug-exit,iobase=0xf4,iosize=4",
         ]
         try:
-            proc = subprocess.run(cmd, stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.PIPE, timeout=60)
+            proc = subprocess.run(cmd, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, timeout=60)
         except subprocess.TimeoutExpired:
             print(f"{img.name}: QEMU 超时（程序没有向 0xF4 发退出码）")
             return 1
@@ -48,9 +48,11 @@ def main(argv: list[str]) -> int:
 
     ok = proc.returncode == EXIT_OK and out == expected
     if not ok:
-        print(f"{img.name}: exit={proc.returncode} out={out!r} want={expected!r}")
-        if proc.stderr:
-            print(proc.stderr.decode("utf-8", "replace")[:500])
+        size = img.stat().st_size if img.exists() else -1
+        print(f"{img.name}: exit={proc.returncode} size={size} out={out!r} want={expected!r}")
+        print("cmd: " + " ".join(cmd))
+        if proc.stdout:
+            print(proc.stdout.decode("utf-8", "replace")[:1000])
         return 1
 
     print(f"{img.name}: ok")
