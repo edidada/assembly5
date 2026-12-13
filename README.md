@@ -145,6 +145,10 @@ target remote localhost:1234
 
 更多用法可以参考我的 [pwndbg cheat sheet](https://github.com/CuB3y0nd/assembly/blob/master/misc/pwndbg-cheat-sheet.md#layout-%E5%B0%8F%E7%AA%97)。
 
+## 一个程序，三种汇编器
+
+[examples/asm-demo](examples/asm-demo/README.md) 用 MASM、NASM、GAS 三种语法实现同一个 x86-64 程序，共用一个 CMake 构建脚本，并由 GitHub Actions 在 Linux 与 Windows 上分别编译、运行测试。
+
 ## License
 
 [assembly](https://github.com/CuB3y0nd/assembly/) © 2024 by [CuB3y0nd](https://assembly.rip/) is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

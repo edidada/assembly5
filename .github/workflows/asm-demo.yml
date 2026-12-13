@@ -1,0 +1,59 @@
+name: asm-demo
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "examples/asm-demo/**"
+      - ".github/workflows/asm-demo.yml"
+  pull_request:
+    paths:
+      - "examples/asm-demo/**"
+      - ".github/workflows/asm-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux (gas + nasm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nasm
+        run: sudo apt-get update && sudo apt-get install -y nasm
+
+      - name: Show toolchain
+        run: |
+          cmake --version
+          gcc --version | head -n 1
+          nasm -v
+
+      - name: Configure
+        run: cmake -S examples/asm-demo -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: windows (masm)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: cmake --version
+
+      - name: Configure
+        run: cmake -S examples/asm-demo -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
