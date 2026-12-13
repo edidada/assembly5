@@ -1,7 +1,7 @@
 ; 王爽《汇编语言》（第 4 版）实验 17：用 int 13h 读逻辑扇区 —— NASM 方言
 ;
-; 用 AH=02h 把 0 磁道 1 扇区（也就是本引导扇区）读进缓冲区，
-; 再把缓冲区末尾两个字节打印出来，验证读到的确实是 55AA。
+; 用 AH=02h 把 0 磁道 1 扇区（也就是本引导扇区）读到 0x8000，
+; 再把读回内容末尾两个字节打印出来，验证确实是 55AA。
 ; 输出：55AA
 
         bits 16
@@ -15,15 +15,15 @@ start:
 
         mov     dl, [drv]
         mov     ax, 0x0201              ; AH=02h 读扇区，AL=01h 读一个
-        mov     bx, buf
+        mov     bx, 0x8000              ; 读到 0x8000:0000，不占用本扇区
         mov     cx, 0x0001              ; CH=0 磁道，CL=1 扇区
         xor     dh, dh                  ; DH=0 磁头
         int     0x13
         jc      .fail
 
-        mov     al, [buf+510]
+        mov     al, [0x8000+510]
         call    puthex8
-        mov     al, [buf+511]
+        mov     al, [0x8000+511]
         call    puthex8
         call    newline
         jmp     quit
@@ -75,7 +75,6 @@ quit:
 
 drv:    db      0
 msg_err:db      'read error', 0
-buf:    times 512 db 0
 
         times 510-($-$$) db 0
         db      0x55, 0xaa

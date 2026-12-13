@@ -16,15 +16,15 @@ start:
 
         mov     dl, [drv]
         mov     ax, 0201h
-        mov     bx, offset buf
+        mov     bx, 8000h
         mov     cx, 1
         xor     dh, dh
         int     13h
         jc      read_fail
 
-        mov     al, byte ptr [buf+510]
+        mov     al, byte ptr ds:[8000h+510]
         call    puthex8
-        mov     al, byte ptr [buf+511]
+        mov     al, byte ptr ds:[8000h+511]
         call    puthex8
         call    newline
         jmp     quit
@@ -81,7 +81,6 @@ quit    endp
 
 drv     db      0
 msg_err db      'read error', 0
-buf     db      512 dup (0)
 
         db      510-($-start) dup (0)
         db      055h, 0aah

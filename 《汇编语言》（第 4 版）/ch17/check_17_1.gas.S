@@ -13,15 +13,15 @@ _start:
 
         movb    drv, %dl
         movw    $0x0201, %ax
-        movw    $buf, %bx
+        movw    $0x8000, %bx
         movw    $1, %cx
         xorb    %dh, %dh
         int     $0x13
         jc      read_fail
 
-        movb    buf+510, %al
+        movb    0x8000+510, %al
         call    puthex8
-        movb    buf+511, %al
+        movb    0x8000+511, %al
         call    puthex8
         call    newline
         jmp     quit
@@ -72,7 +72,6 @@ quit:
 
 drv:    .byte   0
 msg_err:.asciz  "read error"
-buf:    .zero   512
 
         .org    510
         .byte   0x55, 0xaa
