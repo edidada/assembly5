@@ -17,6 +17,7 @@ _start:  # 标号 _start：下面这段的入口
 
         xorw    %si, %si  # si 清零
         movw    $3, %cx  # cx ← 3
+1:      movb    (%si), %al  # 从显存读回一个字符到 al
         outb    %al, $0xe9  # 把 al 送调试端口 0xE9（QEMU 记成日志）
         addw    $2, %si  # si ← si + 2
         loop    1b  # cx 减 1，非 0 就跳到 1b
