@@ -30,8 +30,8 @@ base:
         jmp     quit
 
 sub1:                                   ; 取回 call 压入的返回地址 -> ax
-        pop     ax
-        ret
+        pop     ax                      ; 栈顶就是返回地址，取走后用 jmp ax 回去
+        jmp     ax
 
 puts:
         lodsb

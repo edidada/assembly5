@@ -32,7 +32,7 @@ base:
 
 sub1    proc
         pop     ax
-        ret
+        jmp     ax
 sub1    endp
 
 puts    proc

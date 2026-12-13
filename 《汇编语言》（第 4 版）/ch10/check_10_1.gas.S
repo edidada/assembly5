@@ -29,7 +29,7 @@ base:
 
 sub1:                                   # 取回 call 压入的返回地址 -> ax
         popw    %ax
-        ret
+        jmp     *%ax
 
 puts:
         lodsb
