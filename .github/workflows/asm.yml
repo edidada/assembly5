@@ -18,7 +18,13 @@ jobs:
       - name: 安装工具链
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm jwasm qemu-system-x86 binutils python3
+          sudo apt-get install -y nasm qemu-system-x86 binutils python3 build-essential
+
+      - name: 编译 jwasm（MASM 兼容汇编器，apt 里没有）
+        run: |
+          git clone --depth 1 https://github.com/Baron-von-Riedesel/JWasm.git /tmp/JWasm
+          make -C /tmp/JWasm -f GccUnix.mak -j"$(nproc)"
+          sudo install -m 0755 /tmp/JWasm/build/GccUnixR/jwasm /usr/local/bin/jwasm
 
       - name: 工具版本
         run: |
@@ -26,7 +32,6 @@ jobs:
           jwasm -? 2>&1 | head -3 || true
           qemu-system-i386 --version | head -1
           cmake --version | head -1
-
       - name: 配置
         run: cmake -S . -B build
 
