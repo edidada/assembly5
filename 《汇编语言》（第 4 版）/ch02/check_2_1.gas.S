@@ -24,9 +24,10 @@ _start:
         addb    %al, %al
         movw    %cx, %ax
 
+        pushw   %ax
         movw    $msg, %si
         call    puts
-        pop     ax
+        popw    %ax
         call    puthex16
         call    newline
         jmp     quit
