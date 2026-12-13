@@ -27,8 +27,11 @@ start:
         add     al, al
         mov     ax, cx
 
+        push    ax
+
         mov     si, offset msg
         call    puts
+        pop     ax
         call    puthex16
         call    newline
         jmp     quit

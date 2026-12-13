@@ -34,7 +34,7 @@ def main(argv: list[str]) -> int:
             qemu,
             "-drive", f"file={img},format=raw,if=floppy",
             "-display", "none",
-            "-debugcon", f"file={log}",
+            "-debugcon", f"file:{log}",
             "-device", "isa-debug-exit,iobase=0xf4,iosize=4",
         ]
         try:

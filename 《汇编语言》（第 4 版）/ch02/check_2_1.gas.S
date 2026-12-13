@@ -26,6 +26,7 @@ _start:
 
         movw    $msg, %si
         call    puts
+        pop     ax
         call    puthex16
         call    newline
         jmp     quit
