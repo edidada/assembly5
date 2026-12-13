@@ -1,0 +1,29 @@
+name: probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - name: vs installs
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) { & $vswhere -all -products * -format json } else { "no vswhere" }
+
+      - name: vs dirs
+        shell: pwsh
+        run: Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+
+      - name: ml64
+        shell: pwsh
+        run: Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -Recurse -Filter ml64.exe -ErrorAction SilentlyContinue | Select-Object -First 5 -ExpandProperty FullName
+
+      - name: cmake generators
+        shell: pwsh
+        run: cmake --help | Select-String -Pattern "Visual Studio"
